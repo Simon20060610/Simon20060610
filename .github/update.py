@@ -1,28 +1,11 @@
 from pathlib import Path
-import os, re, urllib.request, xml.etree.ElementTree as ET
+import os, urllib.request, xml.etree.ElementTree as ET
 from datetime import date
 from html.parser import HTMLParser
-
-# Only literal, reviewed copy can reach the README. Never print feed metadata.
-notes = {
-    '2026/07/21/ROBOCON-2026-Navigation/': ('机器人如何找到场上的箱子？', '先在场地图上确定机器人的位置，再从点云里定位箱子。把两者换算到同一坐标系，才能得到机器人需要移动的方向和距离。'),
-    '2026/06/19/Toy2-Raspberry-Pi-Desktop-Companion/': ('怎样排查桌宠没有出声的问题？', '先单独验证摄像头的在座判断，再检查提醒条件是否满足。最后用固定短句测试语音合成和播放，就能把感知、决策和音频故障分开。'),
-    '2025/11/23/RT-Thread_NXP_MCXA346/': ('一盏呼吸灯需要怎样的 PWM 波形？', '保持周期不变，让占空比逐步增加再减小。每个周期里 LED 点亮的时间随之变化，亮度就会平滑起伏。')
-}
 
 def fetch(url):
     with urllib.request.urlopen(url, timeout=25) as r:
         return r.read(4000000)
-
-def sync(data, base):
-    links = {i.findtext('link') for i in ET.fromstring(data).findall('./channel/item')}
-    lines = [f'<details>\n<summary>{title}</summary>\n\n{body}\n\n</details>'
-             for path,(title,body) in sorted(notes.items(),reverse=True) if base+path in links]
-    if not lines: return
-    p=Path('README.md')
-    head,tail=p.read_text().split('<!-- notes:start -->')
-    tail=tail.split('<!-- notes:end -->')[1]
-    p.write_text(head+'<!-- notes:start -->\n\n'+'\n\n'.join(lines[:3])+'\n\n<!-- notes:end -->'+tail)
 
 class Grid(HTMLParser):
     def __init__(self):
@@ -56,6 +39,4 @@ def draw(data):
 
 if __name__=='__main__':
     owner=os.environ['GITHUB_REPOSITORY_OWNER']
-    base=f'https://{owner.lower()}.github.io/'
-    sync(fetch(base+'rss.xml'),base)
     draw(fetch(f'https://github.com/users/{owner}/contributions'))
