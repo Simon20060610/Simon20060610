@@ -1,4 +1,4 @@
-name: Refresh technical notes and activity
+name: Refresh GitHub activity
 on:
   workflow_dispatch:
   schedule:
@@ -14,7 +14,7 @@ jobs:
       - run: python3 .github/update.py
       - name: Save changed public assets only
         run: |
-          git add README.md assets/activity.svg
+          git add assets/activity.svg
           git diff --cached --quiet && exit 0
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh technical notes and activity'
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh GitHub activity'
           git push
