@@ -1,4 +1,4 @@
-![Sunflowers and turquoise rooftops](assets/wallpaper.jpg)
+![Simon · Embedded Systems & Robotics](assets/banner.png)
 
 Hi, I’m **Simon**. I write firmware and build robots. My little race car uses a camera to find its way around the track.
 
